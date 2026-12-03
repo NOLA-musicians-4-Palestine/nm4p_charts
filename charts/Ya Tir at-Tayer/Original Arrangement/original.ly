@@ -1,6 +1,6 @@
 \version "2.24.1"
 
-\include "../common.ily"
+\include "config.ily"
 \include "original.ily"
 \include "sections.ily"
 

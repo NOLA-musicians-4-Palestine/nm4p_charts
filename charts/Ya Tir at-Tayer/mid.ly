@@ -1,21 +1,32 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "yatir.ily"
+% The riff, played by the mids.
+intro = \fixed c {
+  \repeat volta 4 {
+    d'8.-. d'16->~ d'8 c' d'4 r8 c'-- |
+    d'8.-. d'16->~ d'8 c' d' r r4 |
+  }
+}
+
+% Mid's Verse: the pads of the original trombone part.
+verseMid = \fixed c {
+  r2 <a d'> | <a d'>4 <g e'> <a f'>2 | <g d'>2 <a d'> | <a d'>4 <bf e'> <a f'>2 |
+  <a d'>2 <a d'> | <a d'>4 <g e'> <a f'>2 | <g d'>2 <a d'> | <a d'>4 <bf e'> <a f'>2 |
+  <a d'>2 <a d'> | <a d'>4 <g e'> <a f'>2 | <g d'>2 <a d'> | <a d'>4 <bf e'> <a f'>2 |
+  <a d'>2 <a d'> | <a d'>4 <g e'> <a f'>2 | <g d'>2 <a d'> | <a d'>4 <bf e'> <a f'>2 |
+}
+
+codaMid = \fixed c { <d' a'>2 <e' a'> | <d' a'>1 | }
 
 mid = {
-  \formStart
+  \yaTirForm
   \rehearsal "Intro" "×4"
   \fit \intro
   \break
-  \rehearsal "Verse" "×2 · Vocals, then Instrumental · pads (stems down), answers (stems up)"
-  << { \fit \verseMid \fit \codaMid } \verseMarks >>
+  \rehearsal "Verse" ""
+  << \fit \verseMid \verseMarks >>
   \break
-  \rehearsal "Drum Break" "on cue · ×2 · drums alone, hits on the repeat"
-  \fit << \drumBreakHits \breakMarks >>
+  \rehearsal "Coda" \markup \musicglyph "scripts.coda"
+  \fit \codaMid
+  \bar "|."
 }
-
-\part "Mid C" "bass" c \mid
-\part "Mid B♭" "treble" bes \mid
-\part "Mid E♭" "treble" es \mid
-\part "Mid F" "treble" f \mid

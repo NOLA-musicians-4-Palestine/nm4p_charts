@@ -1,22 +1,37 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "yatir.ily"
+% Bass's Verse: the riff rhythm walking under the pads, from the original
+% trombone part.
+verseBass = \fixed c {
+  r2 d,8.-. d,16~ d,8 c, |
+  d,8.-. d,16~ d,8 c, f,8.-. f,16~ f,8 c, |
+  g,8.-. g,16~ g,8 d, f,8.-. f,16~ f,8 c, |
+  bf,,4 c, d,8.-. d,16~ d,8 c, |
+  d,8.-. d,16~ d,8 c, d,8.-. d,16~ d,8 c, |
+  d,8.-. d,16~ d,8 c, f,8.-. f,16~ f,8 c, |
+  g,8.-. g,16~ g,8 d, f,8.-. f,16~ f,8 c, |
+  bf,,4 c, d,8.-. d,16~ d,8 c, |
+  d,8.-. d,16~ d,8 c, d,8.-. d,16~ d,8 c, |
+  d,8.-. d,16~ d,8 c, f,8.-. f,16~ f,8 c, |
+  g,8.-. g,16~ g,8 d, f,8.-. f,16~ f,8 c, |
+  bf,,4 c, d,8.-. d,16~ d,8 c, |
+  d,8.-. d,16~ d,8 c, d,8.-. d,16~ d,8 c, |
+  d,8.-. d,16~ d,8 c, f,8.-. f,16~ f,8 c, |
+  g,8.-. g,16~ g,8 d, f,8.-. f,16~ f,8 c, |
+  bf,,4 c, d,8.-. d,16~ d,8 c, |
+}
+
+codaBass = \fixed c { d,2 e, | d,1 | }
 
 bass = {
-  \formStart
+  \yaTirForm
   \rehearsal "Intro" "×4 · tacet"
   \repeat volta 4 R1*2
   \break
-  \rehearsal "Verse" "×2 · Vocals: tacet · Instrumental: play"
-  << { \verseBass \codaBass } \verseMarks >>
+  \rehearsal "Verse" ""
+  << \verseBass \verseMarks >>
   \break
-  \rehearsal "Drum Break" "on cue · ×2 · drums alone, hits on the repeat"
-  << \drumBreakBass \breakMarks >>
+  \rehearsal "Coda" \markup \musicglyph "scripts.coda"
+  \codaBass
+  \bar "|."
 }
-
-% Bass C reads the line at concert pitch (sounding c' transposes by nothing);
-% the treble parts move the whole line, keeping its octave leaps.
-\part "Bass C" "bass" c' \bass
-\part "Bass E♭" "treble" es \fit \bass
-\part "Bass B♭" "treble" bes \fit \bass
