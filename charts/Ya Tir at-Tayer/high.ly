@@ -1,21 +1,14 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "yatir.ily"
-
 high = {
-  \formStart
-  \rehearsal "Intro" "×4 · in on the run"
+  \yaTirForm
+  \rehearsal "Intro" "×4"
   \fit \introHigh
   \break
-  \rehearsal "Verse" "×2 · Vocals: tacet · Instrumental: melody"
-  << { \fit \verseHigh \fit \codaHigh } \verseMarks >>
+  \rehearsal "Verse" "when possible, melody (stems down) one octave above harmony (stems up)"
+  << \fit \verseHigh \verseMarks >>
   \break
-  \rehearsal "Drum Break" "on cue · ×2 · drums alone, hits on the repeat"
-  \fit << \drumBreakHigh \breakMarks >>
+  \rehearsal "Coda" \markup \musicglyph "scripts.coda"
+  \fit \codaHigh
+  \bar "|."
 }
-
-\part "High C" "treble" c \high
-\part "High B♭" "treble" bes \high
-\part "High E♭" "treble" es \high
-\part "High F" "treble" f \high
