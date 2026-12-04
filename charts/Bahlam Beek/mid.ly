@@ -1,48 +1,41 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "bahlam-beek.ily"
-
 mid = {
-  \introStart
-  \rehearsal "Intro" "once only; drums hit on 1 and 4"
-  \fit \introMid
-  \break
-  \melodyStart
-  \rehearsal "A" "Accompaniment"
-  \fit \responsesA
-  \break
-  \fit \responsesB
-  \break
-  \rehearsal "" "call, the highs answer; optional: everyone on the last response"
-  \fit \responsesC
-  \break
-  \rehearsal "A'" "Melody, 8va when appropriate"
-  \lines 2 \fit \melodyA
-  \break
-  \fit \melodyB
-  \break
-  \rehearsal "" "answer the highs' call; optional: everyone on the last response"
-  \fit \melodyC
-  \break
-  \rehearsal "B Accompaniment" "check dynamics: vocals"
-  \fit \vocalsResponsesA
-  \break
-  \fit \vocalsResponsesB
-  \break
-  \fit \vocalsC
-  \break
-  \fit {
-    \toChiftitelli
-    \finalA
-    \lastTime
-    \endingHigh
-    \endBrackets
+  \bahlamForm \markup {
+    "Intro ·" \concat { "Prelude" \super "acc" } "·" \concat { "Prelude" \super "mel" } "· Verse · Chiftitelli with taqsim ·"
+    \concat { "Prelude" \super "acc" } "·" \concat { "Prelude" \super "mel" } "· Verse · Coda"
   }
+  \rehearsal "Intro" "once only"
+  \introHitsMark
+  \fit \introMelody
+  \break
+  \maksum
+  \rehearsal "Prelude" "accompaniment"
+  \fit \preludeResponses
+  \break
+  \fit \preludeBridgeResponses
+  \break
+  \rehearsal "" "mid call, the highs answer"
+  \fit \preludeCallLead
+  \break
+  \rehearsal "Prelude" "melody · 8va when appropriate"
+  \lines 2 \fit \preludeMelody
+  \break
+  \fit \preludeBridgeMelody
+  \break
+  \rehearsal "" "high call, the mids answer"
+  \fit \preludeCallAnswer
+  \break
+  \rehearsal "Verse" "Accompaniment · check dynamics: vocals"
+  \fit \verseAccompaniment
+  \break
+  \fit \verseBridgeAccompaniment
+  \break
+  \fit \verseLine
+  \toCodaMark
+  \break
+  \fit { \toChiftitelliMark \chiftitelliStop \endBracketsMark }
+  \rehearsal "Coda" \markup \musicglyph "scripts.coda"
+  \fit \coda
   \bar "|."
 }
-
-\part "Mid C" "bass" c \mid
-\part "Mid B♭" "treble" bes \mid
-\part "Mid E♭" "treble" es \mid
-\part "Mid F" "treble" f \mid
