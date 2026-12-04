@@ -1,19 +1,22 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "ya-habibi-koullama.ily"
-\include "chirak.ily"
+chirakAccompanimentHigh = \relative d' {
+  \repeat unfold 7 { r4 d8 d r4 d4 | }
+  r2 e8 fs e fs |
+  g1 |
+  \repeat unfold 2 { r4 g8 g r4 g4 | }
+  r2 <e g>8 <fs a> <e g> <fs a> |
+  <g bf>1 |
+  \repeat unfold 3 { r4 g8 g r4 g4 | }
+}
 
 high = {
-  \yaHabibiStart
+  \yaHabibiForm
   \rehearsal "A Melody" "1st time"
   \lines 2 \fit \yaHabibiMelodyA
   \break
   \rehearsal "A Accompaniment" "2nd time or when someone else is featured"
-  <<
-    \lines 2 \fitLow \yaHabibiAccompanimentA
-    \chordsAbove "part" \yaHabibiChordsA
-  >>
+  \lines 2 \fitLow \yaHabibiAccompanimentA
   \break
   \rehearsal "B" ""
   \fit \yaHabibiMelodyBOne
@@ -21,7 +24,7 @@ high = {
   \fit \yaHabibiMelodyBTwo
   \textEndMark \markup \italic "optional: taksim with drone"
   \break
-  \chirakStart
+  \chirakForm
   \rehearsal "Melody" "1st time"
   \lines 4 \fit \chirakMelody
   \break
@@ -32,7 +35,3 @@ high = {
   \fitHigh \chirakEnding
   \bar "|."
 }
-
-\part "High C" "treble" c \high
-\part "High B♭" "treble" bes \high
-\part "High E♭" "treble" es \high
