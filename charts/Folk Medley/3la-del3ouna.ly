@@ -2,8 +2,10 @@
 
 % 3la Del3ouna, at concert pitch. Melody at the high octave.
 
-delounaStart = {
+delounaForm = {
   \time 2,2,2 6/4
+  \songKey "Bayati" d \phrygian
+  % Beam by the 2+2+2 beats to line up with the pulse; LilyPond's default 6/4 beam exceptions would override them.
   \set Timing.beamExceptions = #'()
   \tempo \markup \column {
     \line { \bold "3la Del3ouna" "– drums: intro stops on the 1 of each bar, then Dabke 2 |D-TTT-D-D-TTT-D-D---T---|" }
@@ -14,21 +16,21 @@ delounaStart = {
 delounaIntro = \relative c' {
   \repeat volta 2 {
     c8 d d d c d d c d4 d |
-    r8 a'16 g f8 g16 f es8 f16 es d8 c d4 d |
+    r8 a'16 g f8 g16 f ef8 f16 ef d8 c d4 d |
   }
 }
 
 delounaChorus = \relative d' {
   \repeat volta 2 {
-    d8 es f g g g g g f4 es |
-    es8 f g f16 es d8 g g es f8. es16 d4 |
+    d8 ef f g g g g g f4 ef |
+    ef8 f g f16 ef d8 g g ef f8. ef16 d4 |
   }
 }
 
 delounaVerse = \relative d' {
   \repeat volta 2 {
     d8 a' a a d, a' a g f4 g |
-    f8 g g f16 es d8 g g es f8. es16 d4 |
+    f8 g g f16 ef d8 g g ef f8. ef16 d4 |
   }
 }
 
