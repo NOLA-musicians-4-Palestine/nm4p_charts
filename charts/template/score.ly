@@ -1,30 +1,25 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "tune.ily"
-
-\book {
-  \bookOutputName #(string-append chartName " - Score")
-  \header {
-    instrument = "Score"
-    meter = #(maqam-markup #{ c #})
-  }
-  \score {
-    <<
-      \new Staff = "high" \with { instrumentName = "High" } {
-        \clef "treble"
-        \tuneStart
-        <<
-          \centered "treble" \fit \tuneMelody
-          \chordsAbove "high" \tuneChords
-        >>
-        \bar "|."
-      }
-      \new Staff \with { instrumentName = "Bass" } {
-        \clef "bass"
-        \centered "bass" \fitLow \tuneBass
-      }
-    >>
-    \layout { indent = 12 }
-  }
+% The concert score: each staff writes every pass out, so they line up.
+highStaff = {
+  \tuneForm
+  \rehearsal "A" "melody"
+  << \fit \melody \chordsAbove "part" \melodyChords >>
+  \bar "|."
 }
+
+midStaff = {
+  \tuneForm
+  \rehearsal "A" "pads"
+  \fit \melodyAccompaniment
+  \bar "|."
+}
+
+bassStaff = {
+  \tuneForm
+  \rehearsal "A" ""
+  \melodyBass
+  \bar "|."
+}
+
+\stackedScore #`(("High" "treble" ,highStaff) ("Mid" "treble" ,midStaff) ("Bass" "bass" ,bassStaff))

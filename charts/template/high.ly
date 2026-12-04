@@ -1,17 +1,11 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "tune.ily"
-
 high = {
-  \tuneStart
+  \tuneForm
   \rehearsal "A" "melody"
   <<
-    \lines 2 \fit \tuneMelody
-    \chordsAbove "part" \tuneChords
+    \lines 2 \fit \melody
+    \chordsAbove "part" \melodyChords
   >>
   \bar "|."
 }
-
-\part "High C" "treble" c \high
-\part "High B♭" "treble" bes \high

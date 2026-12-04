@@ -1,6 +1,6 @@
 #!/bin/bash
-# Rebuilds every .ly of a chart folder (default: the current one) on start and
-# on each save of a .ly or .ily there or in lib/.
+# Rebuilds the config.ly of a chart folder (default: the current one) on start
+# and on each save of a .ly or .ily there or in lib/.
 #
 # Needs fswatch (macOS: brew install fswatch) or inotifywait (Linux: inotify-tools).
 
@@ -8,9 +8,7 @@ lib="$(cd "$(dirname "$0")" && pwd)"
 cd "${1:-.}" || exit 1
 
 build() {
-  for file in *.ly; do
-    lilypond --loglevel=WARNING "$file"
-  done
+  lilypond --loglevel=WARNING config.ly
   echo "=== rebuilt at $(date +%T)"
 }
 
