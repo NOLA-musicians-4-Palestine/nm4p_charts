@@ -1,14 +1,19 @@
 \version "2.24.1"
+\language "english"
 
-% Shared chart framework. A song's common.ily defines chartName and, for modal
-% songs, maqam (or keyMode, for a western key) and concertTonic, then includes
-% this file.
+% Shared chart framework, included first by each chart's config.ly; its note
+% names (english: bf, fs) carry over to every chart file.
 %
-% A role file builds its form from the song variables, wrapping each section in
-% \rehearsal (section bar and boxed label), \fit (octave free) and \lines (fixed
-% line breaks). It then calls \part once per instrument, which transposes the
-% form, centres each \fit section on the staff and prints a one-page PDF.
-% A concert-pitch score uses \centered instead of \part.
+% config.ly names the chart with \song "Title" or \medley "Title" #'("Song" ...),
+% which includes each song's file (its title in lowercase, spaces as hyphens,
+% punctuation dropped: "Ya Zarif A'tul" is ya-zarif-atul.ly), then sets
+% chartVersion, composer and arranger. It ends with \standardArrangement, which
+% includes high.ly, mid.ly and bass.ly and prints every part and the score. Each
+% song file opens its form with \songKey, which also names the key line. Each
+% role file builds its form from the song variables, wrapping each section in \rehearsal
+% (section bar and boxed label), \fit (octave free) and \lines (fixed line
+% breaks). A chart with other roles includes its own role files instead, then
+% prints with \part per instrument and \stackedScore.
 
 % Note name of a pitch with its accidental, for the maqam line ("Nahawand A").
 #(define (pitch-name-markup pitch)
@@ -18,7 +23,6 @@
            ((= alteration SHARP) #{ \markup \concat { #letter \sharp } #})
            (else letter))))
 
-% A song's tune list goes in subsubtitle, under the band name.
 \header {
   subtitle = "For Hanoun Brass Band"
   tagline = ##f
@@ -87,6 +91,13 @@ fitHigh = #(define-music-function (music) (ly:music?) #{ \tag #'fit-high #music 
 
 % Like \fit, then one octave lower.
 fitDown = #(define-music-function (music) (ly:music?) #{ \tag #'fit-down #music #})
+
+% Music only the score prints, such as a pass the bass part loops but the score
+% writes out to line up with the other roles; \partOnly is the reverse.
+scoreOnly = #(define-music-function (music) (ly:music?) #{ \tag #'score-only #music #})
+partOnly = #(define-music-function (music) (ly:music?) #{ \tag #'part-only #music #})
+
+#(define (score-version music) #{ \removeWithTag #'part-only $music #})
 
 % Diatonic step of each clef's middle line, counted from middle C.
 #(define staff-middle-step '(("treble" . 6) ("bass" . -6)))
@@ -270,40 +281,172 @@ noteNamesAbove =
      #}))
 
 % Centres the \fit sections of a concert-pitch staff for the given clef, as
-% \part does after transposing; used by score.ly.
+% \part does after transposing; used by the scores.
 centered =
 #(define-music-function (clef music) (string? ly:music?)
    (center-fit-sections (assoc-get clef staff-middle-step) music))
 
-% Maqam line for an instrument: the maqam named on the tonic it reads ("Nahawand
-% A"), or a western key after it ("B♭ minor") when the song sets keyMode instead
-% of maqam. Empty when the song sets neither.
-#(define (maqam-markup sounding)
-   (let ((maqam (ly:parser-lookup 'maqam))
-         (key-mode (ly:parser-lookup 'keyMode)))
-     (if (and (null? maqam) (null? key-mode))
-         ""
-         (let ((tonic (pitch-name-markup
-                       (ly:pitch-transpose
-                        (ly:parser-lookup 'concertTonic)
-                        (ly:pitch-diff (ly:make-pitch 0 0 0) sounding)))))
-           (if (null? maqam)
-               #{ \markup { #tonic #key-mode } #}
-               #{ \markup { #maqam #tonic } #})))))
+% Key signatures of maqamat the band plays without quarter tones. hijaz is as in
+% LilyPond's arabic.ly, which can't be included since it switches note names to
+% Italian; nahawand holds the minor signature in a list of its own.
+hijaz = #`((0 . ,NATURAL) (1 . ,FLAT) (2 . ,NATURAL) (3 . ,NATURAL)
+                          (4 . ,NATURAL) (5 . ,FLAT) (6 . ,FLAT))
+nahawand = #`((0 . ,NATURAL) (1 . ,NATURAL) (2 . ,FLAT) (3 . ,NATURAL)
+                             (4 . ,NATURAL) (5 . ,FLAT) (6 . ,FLAT))
+
+#(define maqam-scales '(hijaz nahawand))
+
+% A scale's name, found by the list itself (eq?) since nahawand and minor hold
+% the same accidentals.
+#(define (scale-name scale)
+   (find (lambda (name) (eq? scale (ly:parser-lookup name)))
+         (append maqam-scales '(major minor dorian phrygian lydian mixolydian locrian))))
+
+% A song's key signature, which also names it in the key line: \songKey d \hijaz
+% is "Hijaz D", \songKey d \minor "D minor". The maqam the song comes from goes
+% first, since LilyPond can't leave out a last optional argument:
+% \songKey "Bayati" d \minor is "D minor (orig: Bayati)".
+songKey =
+#(define-music-function (orig tonic scale) ((string? "") ly:pitch? list?)
+   (let ((key #{ \key $tonic $scale #})
+         (name (scale-name scale)))
+     (if (not name)
+         (ly:music-warning key "\\songKey: unknown scale, left out of the key line"))
+     (ly:music-set-property! key 'song-key-scale name)
+     (ly:music-set-property! key 'song-key-orig orig)
+     key))
+
+#(define (song-keys music)
+   (filter (lambda (key) (symbol? (ly:music-property key 'song-key-scale)))
+           (extract-named-music music 'KeyChangeEvent)))
+
+#(define (song-key-id key)
+   (let ((tonic (ly:music-property key 'tonic)))
+     (list (ly:pitch-notename tonic) (ly:pitch-alteration tonic)
+           (ly:music-property key 'song-key-scale)
+           (ly:music-property key 'song-key-orig))))
+
+% Song keys that restate the key before them, as when a medley's next song
+% stays in the same key; left out so no signature prints at the boundary.
+#(define (without-repeated-keys music)
+   (let loop ((keys (song-keys music)) (previous #f) (repeats '()))
+     (if (pair? keys)
+         (let ((id (song-key-id (car keys))))
+           (loop (cdr keys) id (if (equal? id previous) (cons (car keys) repeats) repeats)))
+         (if (null? repeats)
+             music
+             (music-filter (lambda (m) (not (memq m repeats))) music)))))
+
+#(define (song-key-markup key sounding)
+   (let* ((tonic (pitch-name-markup
+                  (ly:pitch-transpose (ly:music-property key 'tonic)
+                                      (ly:pitch-diff (ly:make-pitch 0 0 0) sounding))))
+          (scale (ly:music-property key 'song-key-scale))
+          (name (if (memq scale maqam-scales)
+                    (string-capitalize (symbol->string scale))
+                    (symbol->string scale)))
+          (orig (ly:music-property key 'song-key-orig)))
+     (make-line-markup
+      (append (if (memq scale maqam-scales) (list name tonic) (list tonic name))
+              (if (string-null? orig) '() (list (string-append "(orig: " orig ")")))))))
+
+% Key line for an instrument: each song's key as it reads it, in song order,
+% repeats dropped ("Nahawand G / Hijaz D"); warns when no song has a \songKey.
+#(define (key-line-markup music sounding)
+   (let ((ids '()) (entries '()))
+     (for-each (lambda (key)
+                 (let ((id (song-key-id key)))
+                   (if (not (member id ids))
+                       (begin (set! ids (cons id ids))
+                         (set! entries (cons (song-key-markup key sounding) entries))))))
+               (song-keys music))
+     (if (null? entries)
+         (begin (ly:warning "no \\songKey to name in the key line") "")
+         (make-line-markup (list-join (reverse entries) "/")))))
+
+#(define (lookup-or name default)
+   (let ((value (ly:parser-lookup name)))
+     (if (null? value) default value)))
+
+% File of a song, from its title: "Ya Zarif A'tul" is ya-zarif-atul.ly.
+#(define (song-file title)
+   (string-append
+    (list->string
+     (filter-map (lambda (c)
+                   (cond ((char=? c #\space) #\-)
+                         ((or (char-alphabetic? c) (char-numeric? c) (char=? c #\-))
+                          (char-downcase c))
+                         (else #f)))
+                 (string->list title)))
+    ".ly"))
+
+#(define (include-files files)
+   (ly:parser-include-string
+    (string-join (map (lambda (f) (format #f "\\include \"~a\"" f)) files) "\n")))
+
+#(define (name-chart! name songs)
+   (ly:parser-define! 'chartName name)
+   (ly:parser-define! 'chartSongs songs)
+   (include-files (map song-file songs)))
+
+% Names a single-song chart after its song and includes the song's file.
+song = #(define-void-function (title) (string?) (name-chart! title (list title)))
+
+% Names a medley chart, lists its songs under the title and includes their files.
+medley =
+#(define-void-function (title songs) (string? list?) (name-chart! title songs))
+
+% Header fields every book of a chart shares, from \song or \medley,
+% chartVersion, composer and arranger.
+#(define (chart-header-fields)
+   (let ((songs (ly:parser-lookup 'chartSongs))
+         (arranger (lookup-or 'arranger "")))
+     `((title . ,(ly:parser-lookup 'chartName))
+       (subsubtitle . ,(if (> (length songs) 1) (string-join songs " / ") ""))
+       (composer . ,(lookup-or 'composer ""))
+       (arranger . ,(if (string-null? arranger) "" (string-append "arr. " arranger)))
+       (opus . ,(markup "Version" (lookup-or 'chartVersion ""))))))
+
+#(define (set-chart-header! book)
+   (let ((header (ly:book-header book)))
+     (for-each (lambda (field) (module-define! header (car field) (cdr field)))
+               (chart-header-fields))
+     book))
+
+% True when music starts inside a volta repeat, skipping the zero-length
+% settings (time, key, marks) that come before its first note.
+#(define (opens-on-volta? music)
+   (let ((name (ly:music-property music 'name))
+         (element (ly:music-property music 'element)))
+     (cond ((eq? name 'VoltaRepeatedMusic) #t)
+           ((eq? name 'SequentialMusic)
+            (let loop ((elements (ly:music-property music 'elements)))
+              (cond ((null? elements) #f)
+                    ((opens-on-volta? (car elements)) #t)
+                    ((ly:moment<? ZERO-MOMENT (ly:music-length (car elements))) #f)
+                    (else (loop (cdr elements))))))
+           ((eq? name 'SimultaneousMusic)
+            (any opens-on-volta? (ly:music-property music 'elements)))
+           ((ly:music? element) (opens-on-volta? element))
+           (else #f))))
+
+% LilyPond leaves out a start-repeat bar at the very beginning; this prints it.
+#(define (with-opening-repeat music)
+   (if (opens-on-volta? music) #{ \bar ".|:" $music #} music))
+
+#(define (print-book book) (toplevel-book-handler (set-chart-header! book)))
 
 % Prints one instrument as a one-page book named "<chartName> - <name>", with ♭
 % spelled b in the filename. sounding is the concert pitch class heard when the
-% instrument reads a written c.
+% instrument reads a written c; note, when given, prints top left.
 %
-% A void function handing its book to the top-level handler: LilyPond 2.26
-% rejects a \book returned by a function at top level.
-part =
-#(define-void-function (name clef sounding music)
-   (string? string? ly:pitch? ly:music?)
+% Hands its book to the top-level handler: LilyPond 2.26 rejects a \book
+% returned by a function at top level.
+#(define* (print-part name clef sounding music #:optional (note ""))
    (let ((written (center-fit-sections
                    (assoc-get clef staff-middle-step)
-                   #{ \transpose #sounding c' #music #})))
-     (toplevel-book-handler
+                   #{ \transpose #sounding c' \removeWithTag #'score-only $music #})))
+     (print-book
       #{
         \book {
           \paper { page-count = 1 }
@@ -313,14 +456,130 @@ part =
                             (string-map (lambda (c) (if (char=? c #\♭) #\b c)) name))
           \header {
             instrument = #(name-markup name)
-            meter = #(maqam-markup sounding)
+            meter = #(key-line-markup music sounding)
+            poet = #note
           }
           \score {
             \new Staff = "part" {
               \clef #clef
               \autoLineBreaksOff
-              #written
+              #(with-opening-repeat (without-repeated-keys written))
             }
           }
         }
       #})))
+
+% One instrument's part; see print-part.
+part =
+#(define-void-function (name clef sounding music)
+   (string? string? ly:pitch? ly:music?)
+   (print-part name clef sounding music))
+
+% The parts every high or mid role prints: treble clef in C, B♭, E♭ and F, and
+% a bass clef part that never transposes.
+#(define standard-parts
+   `(("C" "treble" ,(ly:make-pitch -1 0 0))
+     ("B♭" "treble" ,(ly:make-pitch -1 6 FLAT))
+     ("E♭" "treble" ,(ly:make-pitch -1 2 FLAT))
+     ("F" "treble" ,(ly:make-pitch -1 3 0))
+     ("Bass Clef" "bass" ,(ly:make-pitch 0 0 0))))
+
+#(define (print-standard-parts role music note)
+   (for-each (lambda (spec)
+               (print-part (string-append role " " (car spec)) (cadr spec) (caddr spec) music note))
+             standard-parts))
+
+% Bass C reads the line at concert pitch; the treble parts move the whole line
+% by octaves, keeping its leaps.
+#(define (print-bass-parts music note)
+   (print-part "Bass C" "bass" (ly:make-pitch 0 0 0) music note)
+   (print-part "Bass E♭" "treble" (ly:make-pitch -1 2 FLAT) #{ \fit $music #} note)
+   (print-part "Bass B♭" "treble" (ly:make-pitch -1 6 FLAT) #{ \fit $music #} note))
+
+#(define (without-text-marks music)
+   (music-filter (lambda (m) (not (memq (ly:music-property m 'name) '(TextMarkEvent))))
+                 music))
+
+% Points the \chordsAbove and \noteNamesAbove of a part, written for the staff
+% "part", at the score staff id instead.
+#(define (aligned-to id music)
+   (music-map
+    (lambda (m)
+      (let ((operations (ly:music-property m 'property-operations)))
+        (if (pair? operations)
+            (ly:music-set-property!
+             m 'property-operations
+             (map (lambda (op)
+                    (if (and (eq? (cadr op) 'alignAboveContext) (equal? (caddr op) "part"))
+                        (list (car op) (cadr op) id)
+                        op))
+                  operations)))
+        m))
+    music))
+
+#(define (score-staff name clef music)
+   (let ((id (string-downcase name)))
+     #{
+       \new Staff = #id \with { instrumentName = #name shortInstrumentName = #name } {
+         \clef #clef
+         \centered #clef #(with-opening-repeat (without-repeated-keys (aligned-to id (ly:music-deep-copy music))))
+       }
+     #}))
+
+% The concert-pitch score: the parts stacked, one staff per (name clef music),
+% so their sections must line up bar for bar; the build warns when they differ
+% in length. Section labels print on each staff, other marks once.
+#(define (print-score staves)
+   (if (not (apply equal? (map (lambda (staff) (ly:music-length (score-version (caddr staff))))
+                               staves)))
+       (ly:warning "the score's staves differ in length; they need to line up"))
+   (print-book
+    #{
+      \book {
+        \bookOutputName #(string-append (ly:parser-lookup 'chartName) " - Score")
+        \header {
+          instrument = "Score"
+          meter = #(key-line-markup (caddr (car staves)) (ly:make-pitch -1 0 0))
+        }
+        \score {
+          #(make-simultaneous-music
+            (map (lambda (staff first?)
+                   (let ((music (score-version (caddr staff))))
+                     (score-staff (car staff) (cadr staff)
+                                  (if first? music (without-text-marks music)))))
+                 staves
+                 (cons #t (map (const #f) (cdr staves)))))
+          \layout {
+            indent = 12
+            short-indent = 10
+            \context { \Score \remove Mark_engraver \remove Mark_tracking_translator \autoLineBreaksOff }
+            \context { \Staff \consists Mark_engraver \consists Mark_tracking_translator }
+          }
+        }
+      }
+    #}))
+
+% Includes high.ly, mid.ly and bass.ly, then prints every part and the score
+% from the variables high, mid and bass they define. Optional highNote, midNote
+% and bassNote print top left on that role's parts.
+standardArrangement =
+#(define-void-function () ()
+   (ly:parser-include-string
+    "\\include \"high.ly\" \\include \"mid.ly\" \\include \"bass.ly\" \\printStandardArrangement"))
+
+% Runs once the role files are parsed: an include only takes effect after the
+% command that queued it.
+printStandardArrangement =
+#(define-void-function () ()
+   (let ((high (ly:parser-lookup 'high))
+         (mid (ly:parser-lookup 'mid))
+         (bass (ly:parser-lookup 'bass)))
+     (print-standard-parts "High" high (lookup-or 'highNote ""))
+     (print-standard-parts "Mid" mid (lookup-or 'midNote ""))
+     (print-bass-parts bass (lookup-or 'bassNote ""))
+     (print-score `(("High" "treble" ,high) ("Mid" "treble" ,mid) ("Bass" "bass" ,bass)))))
+
+% A concert-pitch score stacked from parts, for a chart with other roles: a list
+% of (name clef music), as #`(("Fl./Tpt." "treble" ,high) ("Tuba" "bass" ,tuba)).
+% Every staff but bass reads treble clef.
+stackedScore = #(define-void-function (staves) (list?) (print-score staves))
