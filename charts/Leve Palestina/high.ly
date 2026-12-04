@@ -1,19 +1,22 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "leve-palestina.ily"
+chorusMelody = \relative f' {
+  \repeat volta 2 {
+    f8 g g4 f8 g g4 |
+    g8 a bf a bf a g4 |
+  }
+  \repeat volta 2 {
+    bf8 a g f g a f ef |
+    f8 g ef d f ef d4 |
+  }
+}
 
 high = {
-  \chorusStart
+  \leveForm
   \rehearsal "Chorus" "Melody"
   \fitLow \chorusMelody
   \break
   \rehearsal "Feature" "loop on cue"
-  \lines 2 \fitLow \feature
+  \lines 2 \fitLow \featureMelody
   \bar "|."
 }
-
-\part "High C" "treble" c \high
-\part "High B♭" "treble" bes \high
-\part "High E♭" "treble" es \high
-\part "High F" "treble" f \high

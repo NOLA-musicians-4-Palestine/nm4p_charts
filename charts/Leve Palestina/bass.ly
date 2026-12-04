@@ -1,10 +1,18 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "leve-palestina.ily"
+chorusBass = \relative g, {
+  \repeat volta 2 { \repeat percent 2 { g4 r8 f g4 r8 f | } }
+  \repeat volta 2 { \repeat percent 2 { g4 r8 f g4 r8 f | } }
+}
+
+featureBass = \relative g, {
+  \repeat volta 2 { \repeat percent 4 { g4 r8 f g4 r8 f | } }
+  \repeat percent 3 { g4 r8 f g4 r8 f | }
+  g4 r8 r f' ef d4 |
+}
 
 bass = {
-  \chorusStart
+  \leveForm
   \rehearsal "Chorus" ""
   \chorusBass
   \break
@@ -12,9 +20,3 @@ bass = {
   \featureBass
   \bar "|."
 }
-
-% Bass C reads the line at concert pitch (sounding c' transposes by nothing);
-% the treble parts move the whole line, keeping its octave leaps.
-\part "Bass C" "bass" c' \bass
-\part "Bass E♭" "treble" es \fit \bass
-\part "Bass B♭" "treble" bes \fit \bass
