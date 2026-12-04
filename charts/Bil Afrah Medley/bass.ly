@@ -1,30 +1,19 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "ya-habibi-koullama.ily"
-\include "chirak.ily"
-
-bass = {
-  \yaHabibiStart
-  \rehearsal "A" "vary chord tones as felt"
-  <<
-    \lines 2 \yaHabibiBassA
-    \chordsAbove "part" \yaHabibiBassChordsA
-  >>
+bass = \fitLow {
+  \yaHabibiForm
+  \rehearsal "Melody" ""
+  \lines 2 << \yaHabibiBass \chordsAbove "part" \yaHabibiChords >>
   \break
-  \rehearsal "B" ""
-  \lines 2 \yaHabibiBassB
+  \rehearsal "Bridge" ""
+  \lines 2 \yaHabibiBridgeBass
   \textEndMark \markup \italic "optional: taksim with drone"
   \break
-  \chirakStart
+  \chirakForm
   \rehearsal "" ""
-  \lines 4 \chirakBassLoop
+  \lines 2 \chirakBass
   \break
   \rehearsal "End" "on cue"
-  \chirakBassEnding
+  \chirakEndingBass
   \bar "|."
 }
-
-\part "Bass C" "bass" c \fitLow \bass
-\part "Bass E♭" "treble" es \fitLow \bass
-\part "Bass B♭" "treble" bes \fitLow \bass

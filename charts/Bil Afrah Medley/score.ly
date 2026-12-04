@@ -1,73 +1,57 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "ya-habibi-koullama.ily"
-\include "chirak.ily"
-
-% First pass of the form at concert pitch: high on the melody, mid on the
-% accompaniment. The role swaps are in the labels.
-
-scoreHigh = {
-  \yaHabibiStart
-  \rehearsal "A" "High on melody, mid on accompaniment; swap 2nd time"
-  \lines 2 \fit \yaHabibiMelodyA
-  \break
-  \rehearsal "B" ""
-  \fit \yaHabibiMelodyBOne
-  \break
-  \fit \yaHabibiMelodyBTwo
+highStaff = \form {
+  \yaHabibiForm
+  \rehearsal "Melody" ""
+  \fit \yaHabibiMelody
+  \rehearsal "Accompaniment" ""
+  \fit \yaHabibiAccompaniment
+  \rehearsal "Bridge" ""
+  \fit \yaHabibiBridge
   \textEndMark \markup \italic "optional: taksim with drone"
-  \break
-  \chirakStart
-  \rehearsal "" "High on melody, mid on accompaniment; swap 2nd time"
-  \lines 4 \fit \chirakMelody
-  \break
+  \chirakForm
+  \rehearsal "Melody" ""
+  \fit \chirakMelody
+  \rehearsal "Accompaniment" ""
+  \fit \chirakAccompanimentOne
   \rehearsal "End" "on cue"
+  \fitHigh \chirakEnding
+  \bar "|."
+}
+
+midStaff = \form {
+  \yaHabibiForm
+  \rehearsal "Accompaniment" ""
+  \fit \yaHabibiAccompaniment
+  \rehearsal "Melody" ""
+  \fit \yaHabibiMelody
+  \rehearsal "Bridge" ""
+  \fit \yaHabibiBridge
+  \chirakForm
+  \rehearsal "Accompaniment" ""
+  \fit \chirakAccompanimentTwo
+  \rehearsal "Melody" ""
+  \fit \chirakMelody
+  \rehearsal "End" ""
   \fit \chirakEnding
   \bar "|."
 }
 
-scoreMid = {
-  <<
-    \fitLow \yaHabibiAccompanimentA
-    \chordsAbove "mid" \yaHabibiChordsA
-  >>
-  \fit \yaHabibiMelodyBOne
-  \fit \yaHabibiMelodyBTwo
-  \fit \chirakAccompanimentLow
-  \fit \chirakEnding
+bassStaff = \fitLow {
+  \yaHabibiForm
+  \rehearsal "Melody" ""
+  << \yaHabibiBass \chordsAbove "part" \yaHabibiChords >>
+  \rehearsal "" ""
+  \yaHabibiBass
+  \rehearsal "Bridge" ""
+  \yaHabibiBridgeBass
+  \chirakForm
+  \rehearsal "" ""
+  \chirakBassFirstPass
+  \chirakBass
+  \rehearsal "End" ""
+  \chirakEndingBass
+  \bar "|."
 }
 
-scoreBass = {
-  \yaHabibiBassA
-  \yaHabibiBassB
-  \chirakBassLoop
-  \chirakBassEnding
-}
-
-\book {
-  \paper { page-count = 2 }
-  \bookOutputName #(string-append chartName " - Score")
-  \header {
-    instrument = "Score"
-    meter = #(maqam-markup #{ c #})
-  }
-  \score {
-    <<
-      \new Staff \with { instrumentName = "High" } {
-        \clef "treble"
-        \autoLineBreaksOff
-        \centered "treble" \scoreHigh
-      }
-      \new Staff = "mid" \with { instrumentName = "Mid" } {
-        \clef "bass"
-        \centered "bass" \scoreMid
-      }
-      \new Staff \with { instrumentName = "Bass" } {
-        \clef "bass"
-        \centered "bass" \fitLow \scoreBass
-      }
-    >>
-    \layout { indent = 12 }
-  }
-}
+\stackedScore #`(("High" "treble" ,highStaff) ("Mid" "treble" ,midStaff) ("Bass" "bass" ,bassStaff))
