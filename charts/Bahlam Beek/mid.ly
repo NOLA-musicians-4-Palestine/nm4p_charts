@@ -1,48 +1,37 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "bahlam-beek.ily"
-
 mid = {
-  \introStart
+  \bahlamForm
   \rehearsal "Intro" "once only; drums hit on 1 and 4"
-  \fit \introMid
+  \fit \introMelody
   \break
-  \melodyStart
-  \rehearsal "A" "Accompaniment"
-  \fit \responsesA
+  \maksoumMark
+  \rehearsal "Prelude" "Accompaniment"
+  \fit \preludeResponses
   \break
-  \fit \responsesB
+  \fit \preludeBridgeResponses
   \break
   \rehearsal "" "call, the highs answer; optional: everyone on the last response"
-  \fit \responsesC
+  \fit \preludeCallLead
   \break
-  \rehearsal "A'" "Melody, 8va when appropriate"
-  \lines 2 \fit \melodyA
+  \rehearsal "Prelude'" "Melody, 8va when appropriate"
+  \lines 2 \fit \preludeMelody
   \break
-  \fit \melodyB
+  \fit \preludeBridgeMelody
   \break
   \rehearsal "" "answer the highs' call; optional: everyone on the last response"
-  \fit \melodyC
+  \fit \preludeCallAnswer
   \break
-  \rehearsal "B Accompaniment" "check dynamics: vocals"
-  \fit \vocalsResponsesA
+  \rehearsal "Verse" "Accompaniment · check dynamics: vocals"
+  \fit \verseAccompaniment
   \break
-  \fit \vocalsResponsesB
+  \fit \verseBridgeAccompaniment
   \break
-  \fit \vocalsC
+  \fit \verseLine
+  \toCodaMark
   \break
-  \fit {
-    \toChiftitelli
-    \finalA
-    \lastTime
-    \endingHigh
-    \endBrackets
-  }
+  \fit { \toChiftitelliMark \chiftitelliStop \endBracketsMark }
+  \rehearsal "Coda" \markup \musicglyph "scripts.coda"
+  \fit \coda
   \bar "|."
 }
-
-\part "Mid C" "bass" c \mid
-\part "Mid B♭" "treble" bes \mid
-\part "Mid E♭" "treble" es \mid
-\part "Mid F" "treble" f \mid

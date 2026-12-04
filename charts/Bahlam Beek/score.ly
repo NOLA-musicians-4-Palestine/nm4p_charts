@@ -1,90 +1,57 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "bahlam-beek.ily"
-
-% First pass at concert pitch, high on the melody. The second pass of A swaps
-% high and mid.
-
-scoreHigh = {
-  \introStart
-  \rehearsal "Intro" "once only; drums hit on 1 and 4"
-  \fit \introHigh
-  \break
-  \melodyStart
-  \rehearsal "A" "High on melody, mid on accompaniment; swap 2nd time"
-  \lines 2 \fitLow \melodyA
-  \break
-  \fitLow \melodyB
-  \break
-  \rehearsal "" "mid calls, high answers; optional: everyone on the last response"
-  \fitLow \melodyC
-  \break
-  \rehearsal "B" "check dynamics: vocals"
-  \lines 2 \fitDown \vocalsMelodyA
-  \break
-  \lines 2 \fitLow \vocalsMelodyB
-  \break
-  \fit \vocalsC
-  \break
-  \fit {
-    \toChiftitelli
-    \finalA
-    \lastTime
-    \endingHigh
-    \endBrackets
-  }
+highStaff = {
+  \bahlamForm
+  \rehearsal "Intro" ""
+  \fit \introAccompaniment
+  \maksoumMark
+  \rehearsal "Prelude" "Melody"
+  \fitLow { \preludeMelody \preludeBridgeMelody \preludeCallAnswer }
+  \rehearsal "Prelude'" "Accompaniment"
+  \fit { \preludeResponses \preludeBridgeResponses \preludeCallLead }
+  \rehearsal "Verse" "Melody"
+  \fitLow << \verseMelody { \textMark \markup \italic "feature" } >>
+  \fitLow << \verseBridgeMelody { \textMark \markup \italic "feature" } >>
+  \fit \verseLine
+  \toCodaMark
+  \fit { \toChiftitelliMark \chiftitelliStop \endBracketsMark }
+  \rehearsal "Coda" \markup \musicglyph "scripts.coda"
+  \fit \coda
   \bar "|."
 }
 
-scoreMid = {
-  \fit \introMid
-  \fit \responsesA
-  \fit \responsesB
-  \fit \responsesC
-  \fit \vocalsResponsesA
-  \fit \vocalsResponsesB
-  \fit \vocalsC
-  \fit {
-    \finalA
-    \endingHigh
-  }
+midStaff = {
+  \bahlamForm
+  \rehearsal "Intro" ""
+  \fit \introMelody
+  \rehearsal "Prelude" "Accompaniment"
+  \fit { \preludeResponses \preludeBridgeResponses \preludeCallLead }
+  \rehearsal "Prelude'" "Melody"
+  \fit { \preludeMelody \preludeBridgeMelody \preludeCallAnswer }
+  \rehearsal "Verse" "Accompaniment"
+  \fit { \verseAccompaniment \verseBridgeAccompaniment \verseLine }
+  \fit { \toChiftitelliMark \chiftitelliStop \endBracketsMark }
+  \rehearsal "Coda" ""
+  \fit \coda
+  \bar "|."
 }
 
-scoreBass = {
+bassStaff = {
+  \bahlamForm
+  \rehearsal "Intro" ""
   \introBass
-  \unfoldRepeats \bassA
-  \bassB
-  \bassC
-  \vocalsBassA
-  \unfoldRepeats \vocalsBassB
-  \vocalsBassC
-  \endingBass
-  \endingBass
+  \rehearsal "Prelude" ""
+  \unfoldRepeats \preludeBass \preludeBridgeBass \preludeCallBass
+  \rehearsal "Prelude'" ""
+  \unfoldRepeats \preludeBass \preludeBridgeBass \preludeCallBass
+  \rehearsal "Verse" ""
+  \verseBass
+  \unfoldRepeats \verseBridgeBass
+  \verseLineBass
+  \toChiftitelliMark \chiftitelliStopBass \endBracketsMark
+  \rehearsal "Coda" ""
+  \codaBass
+  \bar "|."
 }
 
-\book {
-  \bookOutputName #(string-append chartName " - Score")
-  \header {
-    instrument = "Score"
-    meter = #(maqam-markup #{ c #})
-  }
-  \score {
-    <<
-      \new Staff \with { instrumentName = "High" } {
-        \clef "treble"
-        \autoLineBreaksOff
-        \centered "treble" \scoreHigh
-      }
-      \new Staff \with { instrumentName = "Mid" } {
-        \clef "bass"
-        \centered "bass" \scoreMid
-      }
-      \new Staff \with { instrumentName = "Bass" } {
-        \clef "bass"
-        \centered "bass" \scoreBass
-      }
-    >>
-    \layout { indent = 12 }
-  }
-}
+\stackedScore #`(("High" "treble" ,highStaff) ("Mid" "treble" ,midStaff) ("Bass" "bass" ,bassStaff))
