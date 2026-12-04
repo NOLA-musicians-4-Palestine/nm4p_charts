@@ -1,16 +1,9 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "ya-habibi-koullama.ily"
-\include "chirak.ily"
-
 mid = {
-  \yaHabibiStart
+  \yaHabibiForm
   \rehearsal "A Accompaniment" "1st time or when someone else is featured"
-  <<
-    \lines 2 \fitLow \yaHabibiAccompanimentA
-    \chordsAbove "part" \yaHabibiChordsA
-  >>
+  \lines 2 \fitLow \yaHabibiAccompanimentA
   \break
   \rehearsal "A Melody" "2nd time"
   \lines 2 \fit \yaHabibiMelodyA
@@ -21,7 +14,7 @@ mid = {
   \fit \yaHabibiMelodyBTwo
   \textEndMark \markup \italic "optional: taksim with drone"
   \break
-  \chirakStart
+  \chirakForm
   \rehearsal "Accompaniment" "1st time or when someone else is featured"
   \lines 4 \fit \chirakAccompanimentLow
   \break
@@ -32,8 +25,3 @@ mid = {
   \fit \chirakEnding
   \bar "|."
 }
-
-\part "Mid C" "bass" c \mid
-\part "Mid B♭" "treble" bes \mid
-\part "Mid E♭" "treble" es \mid
-\part "Mid F" "treble" f \mid
