@@ -1,50 +1,30 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "leve-palestina.ily"
-
-scoreHigh = {
-  \chorusStart
-  \rehearsal "Chorus" "High on melody, mid on accompaniment"
+highStaff = {
+  \leveForm
+  \rehearsal "Chorus" "Melody"
   \fitLow \chorusMelody
-  \break
-  \rehearsal "Feature" "loop on cue"
-  \lines 2 \fitLow \feature
+  \rehearsal "Verse" "loop on cue"
+  \fitLow \verseMelody
   \bar "|."
 }
 
-scoreMid = {
+midStaff = {
+  \leveForm
+  \rehearsal "Chorus" "Accompaniment"
   \fit \chorusAccompaniment
-  \fit \feature
+  \rehearsal "Verse" ""
+  \fit \verseMelody
+  \bar "|."
 }
 
-scoreBass = {
+bassStaff = {
+  \leveForm
+  \rehearsal "Chorus" ""
   \chorusBass
-  \featureBass
+  \rehearsal "Verse" ""
+  \verseBass
+  \bar "|."
 }
 
-\book {
-  \bookOutputName #(string-append chartName " - Score")
-  \header {
-    instrument = "Score"
-    meter = #(maqam-markup #{ c #})
-  }
-  \score {
-    <<
-      \new Staff \with { instrumentName = "High" } {
-        \clef "treble"
-        \autoLineBreaksOff
-        \centered "treble" \scoreHigh
-      }
-      \new Staff \with { instrumentName = "Mid" } {
-        \clef "bass"
-        \centered "bass" \scoreMid
-      }
-      \new Staff \with { instrumentName = "Bass" } {
-        \clef "bass"
-        \centered "bass" \scoreBass
-      }
-    >>
-    \layout { indent = 12 }
-  }
-}
+\stackedScore #`(("High" "treble" ,highStaff) ("Mid" "treble" ,midStaff) ("Bass" "bass" ,bassStaff))
