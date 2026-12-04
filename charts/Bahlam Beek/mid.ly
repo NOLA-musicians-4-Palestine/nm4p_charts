@@ -1,14 +1,11 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "bahlam-beek.ily"
-
 mid = {
-  \introStart
+  \bahlamForm
   \rehearsal "Intro" "once only; drums hit on 1 and 4"
   \fit \introMid
   \break
-  \melodyStart
+  \maksoumMark
   \rehearsal "A" "Accompaniment"
   \fit \responsesA
   \break
@@ -33,16 +30,11 @@ mid = {
   \fit \vocalsC
   \break
   \fit {
-    \toChiftitelli
+    \toChiftitelliMark
     \finalA
-    \lastTime
+    \lastTimeMark
     \endingHigh
-    \endBrackets
+    \endBracketsMark
   }
   \bar "|."
 }
-
-\part "Mid C" "bass" c \mid
-\part "Mid B♭" "treble" bes \mid
-\part "Mid E♭" "treble" es \mid
-\part "Mid F" "treble" f \mid

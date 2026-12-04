@@ -1,14 +1,11 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "bahlam-beek.ily"
-
 high = {
-  \introStart
+  \bahlamForm
   \rehearsal "Intro" "once only; drums hit on 1 and 4"
   \fit \introHigh
   \break
-  \melodyStart
+  \maksoumMark
   \rehearsal "A" "Melody, 8va when appropriate"
   \lines 2 \fitLow \melodyA
   \break
@@ -56,16 +53,11 @@ high = {
   >>
   \break
   \fit {
-    \toChiftitelli
+    \toChiftitelliMark
     \finalA
-    \lastTime
+    \lastTimeMark
     \endingHigh
-    \endBrackets
+    \endBracketsMark
   }
   \bar "|."
 }
-
-\part "High C" "treble" c \high
-\part "High B♭" "treble" bes \high
-\part "High E♭" "treble" es \high
-\part "High F" "treble" f \high
