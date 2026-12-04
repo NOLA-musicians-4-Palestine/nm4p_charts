@@ -1,7 +1,8 @@
 \version "2.24.1"
 
 % Shared chart framework. A song's common.ily defines chartName and, for modal
-% songs, maqam and concertTonic, then includes this file.
+% songs, maqam (or keyMode, for a western key) and concertTonic, then includes
+% this file.
 %
 % A role file builds its form from the song variables, wrapping each section in
 % \rehearsal (section bar and boxed label), \fit (octave free) and \lines (fixed
@@ -35,6 +36,8 @@
     \numericTimeSignature
     \override RehearsalMark.self-alignment-X = #LEFT
     \override MetronomeMark.outside-staff-priority = #2000
+    % Space between the form notes and the first section.
+    \override MetronomeMark.outside-staff-padding = #2
     skipBars = ##t
   }
   \context {
@@ -82,6 +85,9 @@ fitLow = #(define-music-function (music) (ly:music?) #{ \tag #'fit-low #music #}
 % Like \fit, then one octave higher.
 fitHigh = #(define-music-function (music) (ly:music?) #{ \tag #'fit-high #music #})
 
+% Like \fit, then one octave lower.
+fitDown = #(define-music-function (music) (ly:music?) #{ \tag #'fit-down #music #})
+
 % Diatonic step of each clef's middle line, counted from middle C.
 #(define staff-middle-step '(("treble" . 6) ("bass" . -6)))
 
@@ -116,8 +122,8 @@ fitHigh = #(define-music-function (music) (ly:music?) #{ \tag #'fit-high #music 
                 (octaves (round (/ (- target current) 7))))
            (ly:music-transpose music (ly:make-pitch octaves 0 0))))))
 
-% Applies center-on-staff to every section tagged by \fit, \fitLow or \fitHigh,
-% independently.
+% Applies center-on-staff to every section tagged by \fit, \fitLow, \fitHigh or
+% \fitDown, independently.
 #(define (center-fit-sections middle-step music)
    (music-map
     (lambda (m)
@@ -127,6 +133,9 @@ fitHigh = #(define-music-function (music) (ly:music?) #{ \tag #'fit-high #music 
               ((memq 'fit-high tags)
                (ly:music-transpose (center-on-staff middle-step #f m)
                                    (ly:make-pitch 1 0 0)))
+              ((memq 'fit-down tags)
+               (ly:music-transpose (center-on-staff middle-step #f m)
+                                   (ly:make-pitch -1 0 0)))
               (else m))))
     music))
 
@@ -136,8 +145,17 @@ fitHigh = #(define-music-function (music) (ly:music?) #{ \tag #'fit-high #music 
    (make-raise-markup 0.5 (make-fontsize-markup -3 (make-flat-markup))))
 
 % A part name as markup, with each ♭ drawn as text-flat.
+% Splits on a substring: string-split takes a char, and #\♭ (U+266D) loses its
+% high byte there, splitting on "m".
+#(define (split-on-flat str)
+   (let ((at (string-contains str "♭")))
+     (if at
+         (cons (substring str 0 at)
+               (split-on-flat (substring str (+ at (string-length "♭")))))
+         (list str))))
+
 #(define (name-markup name)
-   (let ((pieces (string-split name #\♭)))
+   (let ((pieces (split-on-flat name)))
      (make-concat-markup
       (cons (car pieces)
             (append-map (lambda (piece) (list text-flat piece))
@@ -221,22 +239,57 @@ chordsAbove =
      >>
    #})
 
+% Prints music with the name of each note above the staff called staff, a
+% reading aid for bass parts. A name repeats only after a different one, so
+% tied notes and octave jumps stay unnamed.
+noteNamesAbove =
+#(define-music-function (staff music) (string? ly:music?)
+   (let ((previous #f)
+         (previous-moment #f))
+     (define (changed-name pitch context)
+       (let ((key (cons (ly:pitch-notename pitch) (ly:pitch-alteration pitch)))
+             (now (ly:context-current-moment context)))
+         ;; Each \part book replays the same music from moment 0.
+         (if (and previous-moment (ly:moment<? now previous-moment))
+             (set! previous #f))
+         (set! previous-moment now)
+         (if (equal? key previous)
+             ""
+             (begin
+              (set! previous key)
+              (pitch-name-markup pitch)))))
+     #{
+       <<
+         #music
+         \new NoteNames \with {
+           alignAboveContext = #staff
+           noteNameFunction = #changed-name
+         }
+         $(ly:music-deep-copy music)
+       >>
+     #}))
+
 % Centres the \fit sections of a concert-pitch staff for the given clef, as
 % \part does after transposing; used by score.ly.
 centered =
 #(define-music-function (clef music) (string? ly:music?)
    (center-fit-sections (assoc-get clef staff-middle-step) music))
 
-% Maqam line for an instrument: the maqam named on the tonic it reads, or
-% empty when the song sets no maqam.
+% Maqam line for an instrument: the maqam named on the tonic it reads ("Nahawand
+% A"), or a western key after it ("B♭ minor") when the song sets keyMode instead
+% of maqam. Empty when the song sets neither.
 #(define (maqam-markup sounding)
-   (let ((maqam (ly:parser-lookup 'maqam)))
-     (if (null? maqam)
+   (let ((maqam (ly:parser-lookup 'maqam))
+         (key-mode (ly:parser-lookup 'keyMode)))
+     (if (and (null? maqam) (null? key-mode))
          ""
-         (let ((tonic (ly:pitch-transpose
-                       (ly:parser-lookup 'concertTonic)
-                       (ly:pitch-diff (ly:make-pitch 0 0 0) sounding))))
-           #{ \markup { #maqam #(pitch-name-markup tonic) } #}))))
+         (let ((tonic (pitch-name-markup
+                       (ly:pitch-transpose
+                        (ly:parser-lookup 'concertTonic)
+                        (ly:pitch-diff (ly:make-pitch 0 0 0) sounding)))))
+           (if (null? maqam)
+               #{ \markup { #tonic #key-mode } #}
+               #{ \markup { #maqam #tonic } #})))))
 
 % Prints one instrument as a one-page book named "<chartName> - <name>", with ♭
 % spelled b in the filename. sounding is the concert pitch class heard when the
