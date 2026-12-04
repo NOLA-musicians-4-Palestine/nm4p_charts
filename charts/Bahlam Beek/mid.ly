@@ -1,14 +1,40 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "bahlam-beek.ily"
+introMid = \relative g' {
+  g8 bf a g bf g r4 |
+  g8 bf a g bf g r4 |
+  g8 bf a g bf g r4 |
+  g8 bf a g bf g r4 |
+}
+
+vocalsResponsesA = \relative a' {
+  R1 |
+  r2 r4 a8 e' |
+  a,8 r r4 r2 |
+  r2 r4 a8 e' |
+  a,8 r r4 r2 |
+  r2 r4 a8 e' |
+  a,8 r r4 r2 |
+  r2 r4 e' |
+}
+
+vocalsResponsesB = \relative cs'' {
+  R1 |
+  r2 r4 cs8 f |
+  cs8 r r4 r2 |
+  r2 r4 bf8 d |
+  d8 r r4 r2 |
+  R1 |
+  R1 |
+  R1 |
+}
 
 mid = {
-  \introStart
+  \bahlamForm
   \rehearsal "Intro" "once only; drums hit on 1 and 4"
   \fit \introMid
   \break
-  \melodyStart
+  \maksoumMark
   \rehearsal "A" "Accompaniment"
   \fit \responsesA
   \break
@@ -33,16 +59,11 @@ mid = {
   \fit \vocalsC
   \break
   \fit {
-    \toChiftitelli
+    \toChiftitelliMark
     \finalA
-    \lastTime
+    \lastTimeMark
     \endingHigh
-    \endBrackets
+    \endBracketsMark
   }
   \bar "|."
 }
-
-\part "Mid C" "bass" c \mid
-\part "Mid B♭" "treble" bes \mid
-\part "Mid E♭" "treble" es \mid
-\part "Mid F" "treble" f \mid

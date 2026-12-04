@@ -1,14 +1,41 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "bahlam-beek.ily"
+introHigh = \relative c'' {
+  r2 r4 c |
+  r2 r4 c |
+  r2 r4 c |
+  r2 r4 c |
+}
+
+% The first half of each phrase is the singer alone; the band joins on the second.
+vocalsMelodyA = \relative a {
+  r8 a4 a8 bf4 d8 cs |
+  cs4 bf a r |
+  r8 a4 a8 bf4 d8 cs |
+  cs4 bf a r |
+  r8 a4 a8 bf4 d8 cs |
+  cs4 bf a r |
+  r8 a4 a8 bf4 d8 cs |
+  cs4 bf a r |
+}
+
+vocalsMelodyB = \relative d' {
+  d4 e8 f e4 d |
+  f4~ f8 d cs2 |
+  cs4 d8 e d4 cs |
+  e4~ e8 cs bf2 |
+  d4 e8 f e4 d |
+  f4~ f8 d cs2 |
+  cs4 d8 e d4 cs |
+  e4~ e8 cs bf2 |
+}
 
 high = {
-  \introStart
+  \bahlamForm
   \rehearsal "Intro" "once only; drums hit on 1 and 4"
   \fit \introHigh
   \break
-  \melodyStart
+  \maksoumMark
   \rehearsal "A" "Melody, 8va when appropriate"
   \lines 2 \fitLow \melodyA
   \break
@@ -26,7 +53,7 @@ high = {
   \fit \responsesC
   \break
   \rehearsal "B Melody" "check dynamics: vocals"
-  \lines 2 \fitDown <<
+  \lines 2 \fitLow <<
     \vocalsMelodyA
     {
       \textMark \markup \italic "optional: feature one or several players only"
@@ -56,16 +83,11 @@ high = {
   >>
   \break
   \fit {
-    \toChiftitelli
+    \toChiftitelliMark
     \finalA
-    \lastTime
+    \lastTimeMark
     \endingHigh
-    \endBrackets
+    \endBracketsMark
   }
   \bar "|."
 }
-
-\part "High C" "treble" c \high
-\part "High B♭" "treble" bes \high
-\part "High E♭" "treble" es \high
-\part "High F" "treble" f \high
