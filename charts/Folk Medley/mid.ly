@@ -1,57 +1,45 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "ya-zarif-atul.ily"
-\include "3la-del3ouna.ily"
-\include "wein-3a-ramallah.ily"
-
-\header {
-  poet = \markup \italic "Features can be a singer."
-}
+midNote = \markup \italic "Features can be a singer."
 
 mid = {
-  \yaZarifStart
-  \rehearsal "Accompaniment" ""
-  \fit \yaZarifAccompanimentLow
+  \yaZarifForm
+  \rehearsal "Verse Accompaniment" ""
+  \fit \yaZarifVerseAccompanimentTwo
   \break
-  \rehearsal "Melody" "when featured"
-  \fit \yaZarifMelody
+  \rehearsal "Verse Melody" "when featured"
+  \fit \yaZarifVerseMelody
   \break
-  \interludeStart
+  \interludeForm
   \lines 2 \fit \interludeAccompaniment
   \textEndMark \markup \italic "then chants / drum break"
   \break
-  \delounaStart
+  \delounaForm
   \rehearsal "Intro" ""
   \fit \delounaIntro
   \break
-  \rehearsal "Chorus Accompaniment" ""
-  \fit \repeat volta 2 \delounaChorusAccompaniment
+  \rehearsal "Verse Accompaniment" ""
+  \fit \repeat volta 2 \repeat percent 2 \delounaVerseAccompaniment
   \break
-  \rehearsal "Chorus Melody" "when featured"
+  \rehearsal "Verse Melody" "when featured"
+  \fit \delounaVerseMelody
+  \break
+  \rehearsal "Chorus" ""
   \fit \delounaChorus
-  \break
-  \rehearsal "Verse" ""
-  \fit \delounaVerse
   \textEndMark \markup \italic "then chants, or straight on"
   \break
-  \weinStart
-  \rehearsal "A Accompaniment" ""
-  \fit \weinAccompanimentA
+  \weinForm
+  \rehearsal "Verse Accompaniment" ""
+  \fit \weinVerseAccompaniment
   \break
-  \rehearsal "B Accompaniment" ""
-  \fit \weinAccompanimentB
+  \rehearsal "Chorus Accompaniment" ""
+  \fit \weinChorusAccompaniment
   \break
-  \rehearsal "A Melody" "when featured"
-  \fit \weinMelodyA
+  \rehearsal "Verse Melody" "when featured"
+  \fit \weinVerseMelody
   \break
-  \rehearsal "B Melody" ""
-  \fit \weinMelodyB
+  \rehearsal "Chorus Melody" ""
+  \fit \weinChorusMelody
   \textEndMark \markup \italic "ending: slight slow down"
   \bar "|."
 }
-
-\part "Mid C" "bass" c \mid
-\part "Mid B♭" "treble" bes \mid
-\part "Mid E♭" "treble" es \mid
-\part "Mid F" "treble" f \mid

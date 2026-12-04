@@ -1,56 +1,45 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "ya-zarif-atul.ily"
-\include "3la-del3ouna.ily"
-\include "wein-3a-ramallah.ily"
-
-\header {
-  poet = \markup \italic "Features can be a singer."
-}
+highNote = \markup \italic "Features can be a singer."
 
 high = {
-  \yaZarifStart
-  \rehearsal "Melody" ""
-  \fit \yaZarifMelody
+  \yaZarifForm
+  \rehearsal "Verse Melody" ""
+  \fit \yaZarifVerseMelody
   \break
-  \rehearsal "Accompaniment" "when someone else is featured"
-  \fit \yaZarifAccompanimentHigh
+  \rehearsal "Verse Accompaniment" "when someone else is featured"
+  \fit \yaZarifVerseAccompanimentOne
   \break
-  \interludeStart
+  \interludeForm
   \lines 2 \fit \interludeMelody
   \textEndMark \markup \italic "then chants / drum break"
   \break
-  \delounaStart
+  \delounaForm
   \rehearsal "Intro" ""
   \fit \delounaIntro
   \break
-  \rehearsal "Chorus Melody" ""
+  \rehearsal "Verse Melody" ""
+  \fit \delounaVerseMelody
+  \break
+  \rehearsal "Verse Accompaniment" "when someone else is featured"
+  \fitLow \repeat volta 2 \repeat percent 2 \delounaVerseAccompaniment
+  \break
+  \rehearsal "Chorus" ""
   \fit \delounaChorus
-  \break
-  \rehearsal "Chorus Accompaniment" "when someone else is featured"
-  \fitDown \repeat volta 2 \delounaChorusAccompaniment
-  \break
-  \rehearsal "Verse" ""
-  \fit \delounaVerse
   \textEndMark \markup \italic "then chants, or straight on"
   \break
-  \weinStart
-  \rehearsal "A Melody" ""
-  \fit \weinMelodyA
+  \weinForm
+  \rehearsal "Verse Melody" ""
+  \fit \weinVerseMelody
   \break
-  \rehearsal "B Melody" ""
-  \fit \weinMelodyB
+  \rehearsal "Chorus Melody" ""
+  \fit \weinChorusMelody
   \break
-  \rehearsal "A Accompaniment" "when someone else is featured"
-  \fit \weinAccompanimentA
+  \rehearsal "Verse Accompaniment" "when someone else is featured"
+  \fit \weinVerseAccompaniment
   \break
-  \rehearsal "B Accompaniment" ""
-  \fit \weinAccompanimentB
+  \rehearsal "Chorus Accompaniment" ""
+  \fit \weinChorusAccompaniment
   \textEndMark \markup \italic "ending: slight slow down"
   \bar "|."
 }
-
-\part "High C" "treble" c \high
-\part "High B♭" "treble" bes \high
-\part "High E♭" "treble" es \high

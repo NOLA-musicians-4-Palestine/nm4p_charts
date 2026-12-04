@@ -1,88 +1,93 @@
 \version "2.24.1"
 
-\include "common.ily"
-\include "ya-zarif-atul.ily"
-\include "3la-del3ouna.ily"
-\include "wein-3a-ramallah.ily"
-
-% First pass of the form at concert pitch: high on the melody, mid on the
-% accompaniment. The role swaps are in the labels.
-
-scoreHigh = {
-  \yaZarifStart
-  \rehearsal "Ya Zarif A'tul" "High on melody, mid on accompaniment; swap 2nd time"
-  \fit \yaZarifMelody
-  \break
-  \interludeStart
-  \lines 2 \fit \interludeMelody
+highStaff = {
+  \yaZarifForm
+  \rehearsal "Verse" "Melody"
+  \fit \yaZarifVerseMelody
+  \rehearsal "Verse" "Accompaniment"
+  \fit \yaZarifVerseAccompanimentOne
+  \interludeForm
+  \fit \interludeMelody
   \textEndMark \markup \italic "then chants / drum break"
-  \break
-  \delounaStart
+  \delounaForm
   \rehearsal "Intro" ""
   \fit \delounaIntro
-  \break
-  \rehearsal "Chorus" "High on melody, mid on accompaniment; swap 2nd time"
+  \rehearsal "Verse" "Melody"
+  \fit \delounaVerseMelody
+  \rehearsal "Verse" "Accompaniment"
+  \fitLow \repeat volta 2 \repeat percent 2 \delounaVerseAccompaniment
+  \rehearsal "Chorus" ""
   \fit \delounaChorus
-  \break
-  \rehearsal "Verse" ""
-  \fit \delounaVerse
   \textEndMark \markup \italic "then chants, or straight on"
-  \break
-  \weinStart
-  \rehearsal "A" "High on melody, mid on accompaniment; swap 2nd time"
-  \fit \weinMelodyA
-  \break
-  \rehearsal "B" ""
-  \fit \weinMelodyB
+  \weinForm
+  \rehearsal "Verse" "Melody"
+  \fit \weinVerseMelody
+  \rehearsal "Chorus" "Melody"
+  \fit \weinChorusMelody
+  \rehearsal "Verse" "Accompaniment"
+  \fit \weinVerseAccompaniment
+  \rehearsal "Chorus" "Accompaniment"
+  \fit \weinChorusAccompaniment
   \textEndMark \markup \italic "ending: slight slow down"
   \bar "|."
 }
 
-scoreMid = {
-  \fit \yaZarifAccompanimentLow
+midStaff = {
+  \yaZarifForm
+  \rehearsal "Verse" "Accompaniment"
+  \fit \yaZarifVerseAccompanimentTwo
+  \rehearsal "Verse" "Melody"
+  \fit \yaZarifVerseMelody
+  \interludeForm
   \fit \interludeAccompaniment
+  \delounaForm
+  \rehearsal "Intro" ""
   \fit \delounaIntro
-  \fit \repeat volta 2 {
-    \delounaChorusAccompaniment
-    \delounaChorusAccompaniment
-  }
-  \fit \delounaVerse
-  \fit \weinAccompanimentA
-  \fit \weinAccompanimentB
+  \rehearsal "Verse" "Accompaniment"
+  \fit \repeat volta 2 \repeat percent 2 \delounaVerseAccompaniment
+  \rehearsal "Verse" "Melody"
+  \fit \delounaVerseMelody
+  \rehearsal "Chorus" ""
+  \fit \delounaChorus
+  \weinForm
+  \rehearsal "Verse" "Accompaniment"
+  \fit \weinVerseAccompaniment
+  \rehearsal "Chorus" "Accompaniment"
+  \fit \weinChorusAccompaniment
+  \rehearsal "Verse" "Melody"
+  \fit \weinVerseMelody
+  \rehearsal "Chorus" "Melody"
+  \fit \weinChorusMelody
+  \bar "|."
 }
 
-scoreBass = {
-  \yaZarifBass
-  \interludeBass
-  \delounaBassIntro
-  \delounaBassChorus
-  \delounaBassVerse
-  \weinBassA
-  \weinBassB
+bassStaff = {
+  \yaZarifForm
+  \rehearsal "Verse" ""
+  \noteNamesAbove "part" \yaZarifVerseBass
+  \rehearsal "Verse" ""
+  \noteNamesAbove "part" \yaZarifVerseBass
+  \interludeForm
+  \noteNamesAbove "part" \interludeBass
+  \delounaForm
+  \rehearsal "Intro" ""
+  \noteNamesAbove "part" \delounaIntroBass
+  \rehearsal "Verse" ""
+  \noteNamesAbove "part" \delounaVerseBass
+  \rehearsal "Verse" ""
+  \noteNamesAbove "part" \delounaVerseBass
+  \rehearsal "Chorus" ""
+  \noteNamesAbove "part" \delounaChorusBass
+  \weinForm
+  \rehearsal "Verse" ""
+  \noteNamesAbove "part" \weinVerseBass
+  \rehearsal "Chorus" ""
+  \noteNamesAbove "part" \weinChorusBass
+  \rehearsal "Verse" ""
+  \noteNamesAbove "part" \weinVerseBass
+  \rehearsal "Chorus" ""
+  \noteNamesAbove "part" \weinChorusBass
+  \bar "|."
 }
 
-\book {
-  \bookOutputName #(string-append chartName " - Score")
-  \header {
-    instrument = "Score"
-    meter = #(maqam-markup #{ c #})
-  }
-  \score {
-    <<
-      \new Staff \with { instrumentName = "High" } {
-        \clef "treble"
-        \autoLineBreaksOff
-        \centered "treble" \scoreHigh
-      }
-      \new Staff \with { instrumentName = "Mid" } {
-        \clef "bass"
-        \centered "bass" \scoreMid
-      }
-      \new Staff = "bass" \with { instrumentName = "Bass" } {
-        \clef "bass"
-        \centered "bass" \noteNamesAbove "bass" \scoreBass
-      }
-    >>
-    \layout { indent = 12 }
-  }
-}
+\stackedScore #`(("High" "treble" ,highStaff) ("Mid" "treble" ,midStaff) ("Bass" "bass" ,bassStaff))
